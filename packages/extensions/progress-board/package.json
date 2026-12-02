@@ -27,6 +27,7 @@
     "README.md"
   ],
   "la": {
+    "title": "项目进度看板",
     "client": {
       "entry": "./lib/client.js"
     },

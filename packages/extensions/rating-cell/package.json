@@ -27,6 +27,7 @@
     "README.md"
   ],
   "la": {
+    "title": "评分",
     "client": {
       "entry": "./lib/client.js"
     },

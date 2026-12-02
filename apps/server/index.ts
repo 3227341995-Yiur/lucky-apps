@@ -27,6 +27,14 @@ function appDataRoot() {
   return process.env.APPDATA || join(homedir(), 'AppData', 'Roaming')
 }
 
+/** 扩展列表显示的功能名：la.title 优先，其次 description 的第一段，最后回退包名。 */
+function packageTitle(pkg: any, fallback: string): string {
+  const title = String(pkg?.la?.title || '').trim()
+  if (title) return title
+  const short = String(pkg?.description || '').trim().split(/[：:·|。.!！?？\n]/)[0]?.trim()
+  return short || fallback
+}
+
 export interface StartServerOptions {
   distDir?: string
   resourcesDir?: string
@@ -160,6 +168,9 @@ export async function startServer(options: StartServerOptions = {}) {
         try {
           const pkg = JSON.parse(await readFile(pkgPath, 'utf8'))
           module.kind = pkg.la?.kind || 'component'
+          // 列表显示插件功能名，包名留作技术标识；外部插件可用 la.title 提供。
+          module.title = packageTitle(pkg, pkg.name || module.id)
+          module.description = pkg.description || ''
         } catch {}
       }
     }

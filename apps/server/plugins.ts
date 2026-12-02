@@ -147,6 +147,13 @@ function isPathSpec(spec: string): boolean {
   return /^(?:[A-Za-z]:[\\/]|\\\\|\.{1,2}[\\/]|\/)/.test(spec)
 }
 
+/** Git 托管依赖；tarball URL 不走 git，别误伤。 */
+function isGitDependency(spec: string): boolean {
+  const text = String(spec || '')
+  if (/\.(?:tgz|tar\.gz)(?:#.*)?$/i.test(text)) return false
+  return /^(?:https?:\/\/|git\+[a-z]+:\/\/|git@|github:|gitlab:|bitbucket:)/i.test(text)
+}
+
 /**
  * Windows 上 pnpm 对目录依赖建 junction，遍历时经常报 os error 448
  * （untrusted mount point）。本地目录统一打成 tarball 再装，走 store 硬链接；
@@ -184,6 +191,34 @@ function resolveInstallSpec(profileDir: string, spec: string, emit?: (event: any
   const dir = resolve(spec)
   if (!existsSync(dir) || !statSync(dir).isDirectory()) return spec
   return packLocalDir(profileDir, dir, emit)
+}
+
+/**
+ * profile 里已装的 git 依赖每次 pnpm add 都会重新解析（git ls-remote / git fetch），
+ * 哪怕本次只是装本地目录也会被拖去访问 GitHub。把已装好的包打成 tarball、改成
+ * file: 引用，后续安装就只碰本地文件；重新从 GitHub 安装时会换回 git 地址。
+ */
+function normalizeProfileGitDeps(profileDir: string, emit?: (event: any) => void, skipName = ''): void {
+  const manifestPath = join(profileDir, 'package.json')
+  if (!existsSync(manifestPath)) return
+  const manifest = readJson(manifestPath)
+  const deps = manifest.dependencies || {}
+  let changed = false
+  for (const [name, value] of Object.entries(deps)) {
+    if (name === skipName || typeof value !== 'string' || !isGitDependency(value)) continue
+    const installedDir = join(profileDir, 'node_modules', name)
+    if (!existsSync(join(installedDir, 'package.json'))) continue
+    try {
+      deps[name] = packLocalDir(profileDir, installedDir, emit)
+      changed = true
+    } catch (error: any) {
+      emit?.({ type: 'log', stream: 'stderr', line: `无法把 ${name} 固定为本地包：${error.message}` })
+    }
+  }
+  if (changed) {
+    manifest.dependencies = deps
+    writeFileSync(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`)
+  }
 }
 
 /** 旧 profile 里的 link: 依赖和残留 junction 会让之后的 pnpm 操作报 448，统一改回 tarball。 */
@@ -241,7 +276,8 @@ function installInvocation(target: string, before: Record<string, string>, regis
   const isGit = /^(?:https?:\/\/|git\+[a-z]+:\/\/|git@|github:|gitlab:|bitbucket:)/i.test(target)
   const name = specName(target)
   const registryArgs = registry ? [`--registry=${registry}`] : []
-  const args = isGit && name && before[name]
+  // 只有当前也还是 git 依赖才走 update；已被固定成本地 tarball 时要 add 新地址换回去。
+  const args = isGit && name && isGitDependency(before[name] || '')
     ? ['update', name]
     : ['add', shellArg(target)]
   return { command: 'pnpm', args: [...args, ...registryArgs], shell: isWindows }
@@ -306,6 +342,7 @@ export async function uninstallProfilePluginStream(
   if (!existsSync(join(profileDir, 'package.json'))) throw new Error(`profile 不存在: ${profileDir}`)
   prepareProfile(profileDir)
   normalizeProfileLinks(profileDir, emit)
+  normalizeProfileGitDeps(profileDir, emit, target)
   emit({ type: 'stage', stage: 'prepare', progress: 5, message: '准备卸载…' })
   emit({ type: 'stage', stage: 'remove', progress: 15, message: `正在卸载 ${target}…` })
 
@@ -599,6 +636,9 @@ export async function installProfilePluginStream(
   prepareProfile(profileDir)
   emit({ type: 'stage', stage: 'prepare', progress: 5, message: '准备 profile…' })
   normalizeProfileLinks(profileDir, emit)
+  const trimmed = String(spec).trim()
+  // 本次要从 GitHub 装/更新这个包时保留它的 git 地址；其余 git 依赖先固定成本地 tarball。
+  normalizeProfileGitDeps(profileDir, emit, isGitDependency(trimmed) ? specName(trimmed) : '')
   const approved = options.approvedBuilds || []
   if (approved.length) {
     approveBuilds(profileDir, approved)

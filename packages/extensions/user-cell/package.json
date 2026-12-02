@@ -28,6 +28,7 @@
     "README.md"
   ],
   "la": {
+    "title": "成员选择",
     "client": {
       "entry": "./lib/client.js"
     },

@@ -27,6 +27,7 @@
     "README.md"
   ],
   "la": {
+    "title": "进度条",
     "client": {
       "entry": "./lib/client.js"
     },

@@ -172,6 +172,7 @@ function friendlyError(raw) {
   const rules = [
     [/ERR_PNPM_FETCH_404|404 Not Found/i, '找不到这个包，请检查包名或仓库地址。'],
     [/ERR_PNPM_GIT_DEP_PREPARE_NOT_ALLOWED|prepare script/i, '插件的构建脚本被拦截，无法生成运行文件。'],
+    [/ERR_PNPM_GIT_RESOLVE_FAILED|git ls-remote failed|git fetch.*failed/i, 'Git 仓库无法访问，请检查网络或改用本地目录安装。'],
     [/EACCES|EPERM|access is denied/i, '没有写入权限，请关闭占用该目录的程序后重试。'],
     [/ENOTFOUND|ECONNREFUSED|ETIMEDOUT|fetch failed|network/i, '网络连接失败，请检查网络或 registry 设置。'],
     [/ERR_PNPM_PEER_DEP_ISSUES/i, '依赖版本不兼容，请检查插件的 peerDependencies。'],
@@ -537,13 +538,13 @@ async function handleToggle(resource, enabled) {
             </span>
             <div class="ext-info">
               <div class="ext-line">
-                <span class="ext-name">{{ resource.name }}</span>
+                <span class="ext-name">{{ resource.title || resource.name }}</span>
                 <el-tag size="small" effect="light" round :type="statusOf(resource).type">
                   {{ statusOf(resource).label }}
                 </el-tag>
                 <span class="ext-type">{{ TYPE_LABELS[key] }}</span>
               </div>
-              <code v-if="isComponentGroup(key) && resource.file" class="ext-file">{{ resource.file }}</code>
+              <code v-if="isComponentGroup(key) && resource.package" class="ext-file">{{ resource.package }}</code>
               <p v-if="resource.error || resource.status === 'error'" class="ext-error">
                 {{ resource.error || '资源加载失败' }}
               </p>

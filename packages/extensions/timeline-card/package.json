@@ -27,6 +27,7 @@
     "README.md"
   ],
   "la": {
+    "title": "节点时间线",
     "client": {
       "entry": "./lib/client.js"
     },

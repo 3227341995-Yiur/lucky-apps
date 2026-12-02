@@ -27,6 +27,7 @@ Lucky Apps 的插件是标准 **TypeScript + Vite** 包。默认技术栈是 Vue
 - `keywords` 必须包含 `cordis` 与 `lucky-app`。宿主安装面板只检索带 `lucky-app` 标签的 npm 包。
 - `la.bundle.patch` 指向必须入库的 `cordis.patch.yml`；`lib/` 是构建产物，不入库。
 - `la.kind` 使用 `feature` / `canvas` / `column`，决定插件出现在扩展中心的分类。
+- `la.title` 是扩展列表里显示的功能名（如「KPI 指标卡」）；不写时回退到包名。
 - `files` 只包含运行时需要的文件，不要把源码、测试、截图打进包。
 
 ## 2. 依赖与版本

@@ -28,6 +28,7 @@
     "README.md"
   ],
   "la": {
+    "title": "KPI 指标卡",
     "client": {
       "entry": "./lib/client.js"
     },

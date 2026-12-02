@@ -140,12 +140,12 @@ async function resetConfig() {
           <span class="rc-icon"><el-icon :size="15"><Grid /></el-icon></span>
           <div class="rc-info">
             <div class="rc-line">
-              <span class="rc-name">{{ resource.name }}</span>
+              <span class="rc-name">{{ resource.title || resource.name }}</span>
               <el-tag size="small" effect="light" round :type="statusOf(resource).type">
                 {{ statusOf(resource).label }}
               </el-tag>
             </div>
-            <code v-if="resource.file" class="rc-file">{{ resource.file }}</code>
+            <code v-if="resource.package" class="rc-file">{{ resource.package }}</code>
             <p v-if="resource.error" class="rc-error">{{ resource.error }}</p>
           </div>
           <el-switch
@@ -167,12 +167,12 @@ async function resetConfig() {
           <span class="rc-icon"><el-icon :size="15"><Grid /></el-icon></span>
           <div class="rc-info">
             <div class="rc-line">
-              <span class="rc-name">{{ resource.name }}</span>
+              <span class="rc-name">{{ resource.title || resource.name }}</span>
               <el-tag size="small" effect="light" round :type="statusOf(resource).type">
                 {{ statusOf(resource).label }}
               </el-tag>
             </div>
-            <code v-if="resource.file" class="rc-file">{{ resource.file }}</code>
+            <code v-if="resource.package" class="rc-file">{{ resource.package }}</code>
             <p v-if="resource.error" class="rc-error">{{ resource.error }}</p>
           </div>
           <el-switch

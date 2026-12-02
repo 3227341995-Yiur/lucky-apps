@@ -27,6 +27,7 @@
     "README.md"
   ],
   "la": {
+    "title": "金额",
     "client": {
       "entry": "./lib/client.js"
     },

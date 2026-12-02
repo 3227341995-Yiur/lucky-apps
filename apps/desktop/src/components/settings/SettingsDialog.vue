@@ -254,7 +254,7 @@ async function handleCopyResources() {
     title="设置中心"
     subtitle="外观、扩展、模板与数据管理"
     icon="Setting"
-    :width="activeTab === 'docs' ? 'min(1180px, 96vw)' : '920px'"
+    :width="activeTab === 'docs' ? 'min(1180px, 96vw)' : 'min(1080px, 92vw)'"
     :fullscreen="docsFullscreen"
     fill-height
   >

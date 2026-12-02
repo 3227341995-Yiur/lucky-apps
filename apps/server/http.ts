@@ -158,6 +158,8 @@ export async function createHttpServer({
         componentKind: module.kind || 'component',
         subtype: 'plugin',
         name: module.id,
+        title: module.title || module.package || module.id,
+        description: module.description || '',
         package: module.package,
         file: module.file,
         url: module.url,
